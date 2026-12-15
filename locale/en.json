@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH tunnel mail",
+    "description": "Expose DSH on the public internet through rotating tunnels and email the public link; fixed-domain tunnel first."
+  }
+}
