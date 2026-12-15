@@ -1,0 +1,36 @@
+{
+  "preferFixed": true,
+  "autoStart": true,
+  "tunnels": [
+    {
+      "id": "ngrok-fixed",
+      "type": "ngrok",
+      "domain": "stowing-work-perpetual.ngrok-free.dev",
+      "authtoken": "3N9PqPTbGy0torp7LTIO5N246DF_32krjv4Zv2DdQAyCvjSP1"
+    },
+    {
+      "id": "cloudflare-quick",
+      "type": "cloudflared-quick"
+    }
+  ],
+  "healthIntervalMs": 60000,
+  "healthTimeoutMs": 30000,
+  "healthFailThreshold": 2,
+  "startTimeoutMs": 90000,
+  "mail": {
+    "enabled": true,
+    "smtp": {
+      "host": "smtp.126.com",
+      "port": 465,
+      "secure": true,
+      "user": "skykk1@126.com",
+      "password": "TC78sSMwC7mb4fPh"
+    },
+    "from": "skykk1@126.com",
+    "to": [
+      "1144738218@qq.com",
+      "2231577447@qq.com"
+    ],
+    "subjectPrefix": "[DSH] "
+  }
+}
