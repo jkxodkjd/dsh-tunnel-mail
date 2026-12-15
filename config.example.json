@@ -1,0 +1,36 @@
+{
+  "target": "http://127.0.0.1:3080",
+  "preferFixed": true,
+  "autoStart": true,
+  "tunnels": [
+    {
+      "id": "fixed-domain-primary",
+      "type": "cloudflared-named",
+      "hostname": "dsh.example.com",
+      "token": "CLOUDFLARE_TUNNEL_TOKEN（Cloudflare 控制台 Networking → Tunnels → 连接器令牌）"
+    },
+    {
+      "id": "quick-fallback",
+      "type": "cloudflared-quick"
+    },
+    {
+      "id": "ssh-fallback",
+      "type": "localhost-run",
+      "user": "nokey",
+      "sshHost": "localhost.run"
+    }
+  ],
+  "mail": {
+    "enabled": true,
+    "smtp": {
+      "host": "smtp.126.com",
+      "port": 465,
+      "secure": true,
+      "user": "your-smtp-user@126.com",
+      "password": "SMTP_AUTH_CODE"
+    },
+    "from": "your-smtp-user@126.com",
+    "to": ["you@example.com", "ops@example.com"],
+    "subjectPrefix": "[DSH] "
+  }
+}
