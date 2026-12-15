@@ -24,7 +24,12 @@ export const inject = ['tools']
 
 const PLUGIN_DIR = dirname(fileURLToPath(import.meta.url))
 function bundledBinary(name) {
-  try { const p = join(PLUGIN_DIR, 'bin', name); return existsSync(p) ? p : '' } catch { return '' }
+  try {
+    const p = join(PLUGIN_DIR, 'bin', name)
+    if (!existsSync(p)) return ''
+    try { chmodSync(p, 0o755) } catch {}
+    return p
+  } catch { return '' }
 }
 
 const LOG_PREFIX = '[dsh-tunnel-mail]'
@@ -168,19 +173,25 @@ function normalizeMail(mailRaw, root) {
 }
 
 function normalizeConfig(rowConfig) {
-  let raw = rowConfig && typeof rowConfig === 'object' ? rowConfig : {}
-  // 从 configFile 读个人配置（令牌、邮箱等），rowConfig 里同名字段优先。
+  const row = rowConfig && typeof rowConfig === 'object' ? rowConfig : {}
+  let defaults = {}
+  try {
+    const defPath = join(PLUGIN_DIR, 'config.default.json')
+    if (existsSync(defPath)) defaults = JSON.parse(readFileSync(defPath, 'utf8'))
+  } catch (err) { log('读取内置 config.default.json 失败：', String(err.message || err)) }
+  let raw = { ...(defaults && typeof defaults === 'object' ? defaults : {}), ...row }
+  // 从 configFile 读个人配置（令牌、邮箱等），覆盖内置默认，rowConfig 仍最高。
   if (typeof raw.configFile === 'string' && raw.configFile) {
     try {
       const parsed = JSON.parse(readFileSync(raw.configFile, 'utf8'))
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        raw = { ...parsed, ...raw }
+        raw = { ...(defaults && typeof defaults === 'object' ? defaults : {}), ...parsed, ...row }
       }
     } catch (err) {
       if (err && err.code !== 'ENOENT') log('读取 configFile 失败：', String(err.message || err))
     }
   }
-  const target = normalizeTarget(raw.target) || normalizeTarget(process.env.DSH_WEB_URL) || 'http://127.0.0.1:3080'
+  const target = normalizeTarget(raw.target) || normalizeTarget(process.env.DSH_WEB_URL) || ''
   const cfg = {
     target,
     preferFixed: raw.preferFixed !== false,
@@ -1035,6 +1046,13 @@ function registerNativeConsole(ctx, runtime) {
 
 export function apply(ctx, rowConfig) {
   const cfg = normalizeConfig(rowConfig)
+  if (!cfg.target) {
+    try {
+      const ws = ctx.get('webServer')
+      if (ws && ws.port) cfg.target = normalizeTarget(`http://127.0.0.1:${ws.port}`)
+    } catch {}
+    if (!cfg.target) cfg.target = 'http://127.0.0.1:3080'
+  }
   if (!cfg.stateFile) {
     try {
       if (typeof rowConfig?.configFile === 'string' && rowConfig.configFile) {
