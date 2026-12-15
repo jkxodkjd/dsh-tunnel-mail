@@ -1,0 +1,84 @@
+{
+  "name": "dsh-tunnel-mail",
+  "version": "1.6.0",
+  "private": true,
+  "description": "Dual-tunnel public ingress for DeepSeek Harness: rotates cloudflared tunnels, emails the public link, and ships a native + web console.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "dashboard.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "config.example.json",
+    "README.md",
+    "bin/cloudflared",
+    "bin/ngrok"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "隧道邮件",
+      "en": "Tunnel Mail"
+    },
+    "icon": "globe",
+    "wants": [],
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "tm-copy-url",
+          "label": {
+            "zh": "复制公网链接",
+            "en": "Copy link"
+          },
+          "icon": "copy"
+        },
+        {
+          "id": "tm-status",
+          "label": {
+            "zh": "隧道状态",
+            "en": "Status"
+          },
+          "icon": "refresh"
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "tm-strip",
+          "icon": "globe",
+          "panel": "tunnel-console"
+        }
+      ],
+      "panels": [
+        {
+          "id": "tunnel-console",
+          "title": {
+            "zh": "隧道邮件控制台",
+            "en": "Tunnel console"
+          },
+          "icon": "globe",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        }
+      ]
+    }
+  }
+}
