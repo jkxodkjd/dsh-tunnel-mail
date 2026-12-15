@@ -1,6 +1,6 @@
 {
   "name": "dsh-tunnel-mail",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "description": "Dual-tunnel public ingress for DeepSeek Harness: rotates cloudflared tunnels, emails the public link, and ships a native + web console.",
   "type": "module",
@@ -20,7 +20,8 @@
     "config.example.json",
     "README.md",
     "bin/cloudflared",
-    "bin/ngrok"
+    "bin/ngrok",
+    "config.default.json"
   ],
   "dsh": {
     "bundle": {
